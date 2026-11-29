@@ -37,7 +37,10 @@ static bool explore_directory(char *path, entry_list_t *out_entry_list, environm
 
 		char *entry_path = file_path_cat(path, dirent_ptr->d_name);
 		if (entry_path == NULL)
+		{
+			closedir(dir_ptr);
 			return false;
+		}
 
 		// no need to free entry_path here, now it was taken by the entry in entry_list
 		entry_list_push_from_allocated_path(out_entry_list, entry_path);
@@ -91,6 +94,7 @@ void recursive_traversal(char *path, environment_t *env)
 	if (!explore_directory(path, &entries, env))
 	{
 		print_dir_access_error(path);
+		entry_list_free(&entries);
 		return;
 	}
 
@@ -116,6 +120,7 @@ void recursive_traversal(char *path, environment_t *env)
 	{
 		explore_subdirectories(&entries, env);
 	}
+
 	entry_list_free(&entries);
 }
 

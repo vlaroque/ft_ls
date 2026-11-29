@@ -62,13 +62,17 @@ bool entry_list_push_from_allocated_path(entry_list_t *list, char *path)
 	if (lstat(path, &tmp_stats) != 0)
 	{
 		printf("ft_ls: cannot access '%s': %s\n", path, strerror(errno));
+		free(path);
 		return false;
 	}
 
 	entry_t *new_entry = malloc(sizeof(entry_t));
 
 	if ( new_entry == NULL )
+	{
+		free(path);
 		return false; // to manage this one !
+	}
 
 	new_entry->full_path = NULL;
 	new_entry->filename = NULL;
@@ -81,6 +85,7 @@ bool entry_list_push_from_allocated_path(entry_list_t *list, char *path)
 	new_entry->full_path_option = list->full_path_option;
 	if ( new_entry->filename == NULL )
 	{
+		free(new_entry->full_path);
 		free(new_entry);
 		return false;
 	}

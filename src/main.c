@@ -33,7 +33,10 @@ bool is_last_dir(entry_t *entry)
 int main(int ac, char **av)
 {
 	if (!parse_args(&g_env, ac, av))
+	{
+		entry_list_free(&g_env.root_entries_list);
 		return 1;
+	}
 
 	g_env.stream = stream_init(STDOUT_FILENO);
 
@@ -72,6 +75,8 @@ int main(int ac, char **av)
 	}
 
 	stream_close(g_env.stream);
+	entry_list_free(&g_env.root_entries_list);
+
 	entry_list_free(&g_env.root_entries_list);
 
 	return 0;
