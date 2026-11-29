@@ -30,13 +30,35 @@ bool is_last_dir(entry_t *entry)
 	return true;
 }
 
+static void resolve_root_symlinks(environment_t *env)
+{
+	entry_t		*entry;
+	struct stat	target_stats;
+
+	if (IS_FLAG_SET(env->flags, L_LLO))
+		return ;
+	entry = env->root_entries_list.first;
+	while (entry != NULL)
+	{
+		if (S_ISLNK(entry->stats.st_mode)
+			&& stat(entry->full_path, &target_stats) == 0
+			&& S_ISDIR(target_stats.st_mode))
+		{
+			entry->stats = target_stats;
+		}
+		entry = entry->next;
+	}
+}
+
 int main(int ac, char **av)
 {
 	if (!parse_args(&g_env, ac, av))
 	{
 		entry_list_free(&g_env.root_entries_list);
-		return 1;
+		return 2;
 	}
+
+	resolve_root_symlinks(&g_env);
 
 	g_env.stream = stream_init(STDOUT_FILENO);
 
@@ -77,7 +99,5 @@ int main(int ac, char **av)
 	stream_close(g_env.stream);
 	entry_list_free(&g_env.root_entries_list);
 
-	entry_list_free(&g_env.root_entries_list);
-
-	return 0;
+	return g_env.exit_code;
 }

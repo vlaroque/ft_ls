@@ -94,6 +94,7 @@ void recursive_traversal(char *path, environment_t *env)
 	if (!explore_directory(path, &entries, env))
 	{
 		print_dir_access_error(path);
+		env->exit_code = 2;
 		entry_list_free(&entries);
 		return;
 	}

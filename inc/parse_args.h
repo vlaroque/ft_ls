@@ -16,6 +16,7 @@ typedef struct environment_s
 	bool multiple_files;
 	bool first_line;
 	cmp_func_t comparison_function;
+	int exit_code;
 } environment_t;
 
 

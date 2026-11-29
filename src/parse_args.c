@@ -2,6 +2,7 @@
 #include "libft.h"
 #include <stdlib.h>
 #include <assert.h>
+#include <unistd.h>
 
 const flags L_LLO = 1 << 0; /* long listing option -l */
 const flags L_REC = 1 << 2; /* recursive option -R */
@@ -35,6 +36,9 @@ bool parse_short_option(environment_t *env, char *option_str)
 			SET_FLAG(env->flags, L_TMS);
 			break;
 		default:
+			ft_putstr_fd("ft_ls: invalid option -- '", STDERR_FILENO);
+			ft_putchar_fd(option_str[i], STDERR_FILENO);
+			ft_putendl_fd("'", STDERR_FILENO);
 			return false;
 		}
 	}
@@ -54,15 +58,22 @@ bool parse_args(environment_t *env, int ac, char **av)
 			if (ft_strcmp(&av[i][2], "recursive") == 0)
 				SET_FLAG(env->flags, L_REC);
 			else
+			{
+				ft_putstr_fd("ft_ls: unrecognized option '", STDERR_FILENO);
+				ft_putstr_fd(av[i], STDERR_FILENO);
+				ft_putendl_fd("'", STDERR_FILENO);
 				return false;
+			}
 		}
-		else if (av[i][0] == '-')
+		else if (av[i][0] == '-' && av[i][1] != '\0')
 		{
-			parse_short_option(env, &av[i][1]);
+			if (!parse_short_option(env, &av[i][1]))
+				return false;
 		}
 		else
 		{
-			entry_list_push_from_weak_path(&env->root_entries_list, av[i]);
+			if (!entry_list_push_from_weak_path(&env->root_entries_list, av[i]))
+				env->exit_code = 2;
 			target_found = true;
 		}
 	}

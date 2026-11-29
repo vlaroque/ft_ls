@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <string.h>
 #include <assert.h>
+#include <unistd.h>
 
 #include "entries_list.h"
 #include "path_operations.h"
@@ -61,7 +62,10 @@ bool entry_list_push_from_allocated_path(entry_list_t *list, char *path)
 	errno = 0;
 	if (lstat(path, &tmp_stats) != 0)
 	{
-		printf("ft_ls: cannot access '%s': %s\n", path, strerror(errno));
+		ft_putstr_fd("ft_ls: cannot access '", STDERR_FILENO);
+		ft_putstr_fd(path, STDERR_FILENO);
+		ft_putstr_fd("': ", STDERR_FILENO);
+		ft_putendl_fd(strerror(errno), STDERR_FILENO);
 		free(path);
 		return false;
 	}

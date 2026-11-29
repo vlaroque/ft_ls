@@ -60,14 +60,20 @@ void set_permissions_str(char str[11], mode_t mode)
 	str[1] = (mode & S_IRUSR) ? 'r' : '-';
 	str[2] = (mode & S_IWUSR) ? 'w' : '-';
 	str[3] = (mode & S_IXUSR) ? 'x' : '-';
+	if (mode & S_ISUID)
+		str[3] = (mode & S_IXUSR) ? 's' : 'S';
 	/* Group permissions */
 	str[4] = (mode & S_IRGRP) ? 'r' : '-';
 	str[5] = (mode & S_IWGRP) ? 'w' : '-';
 	str[6] = (mode & S_IXGRP) ? 'x' : '-';
+	if (mode & S_ISGID)
+		str[6] = (mode & S_IXGRP) ? 's' : 'S';
 	/* Other permissions */
 	str[7] = (mode & S_IROTH) ? 'r' : '-';
 	str[8] = (mode & S_IWOTH) ? 'w' : '-';
 	str[9] = (mode & S_IXOTH) ? 'x' : '-';
+	if (mode & S_ISVTX)
+		str[9] = (mode & S_IXOTH) ? 't' : 'T';
 
 	str[10] = '\0';
 }
