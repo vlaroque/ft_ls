@@ -21,6 +21,8 @@ void remove_tailing_slashes(char *str)
 	while (str[last_idx] == '/')
 	{
 		str[last_idx] = '\0';
+		if (last_idx == 0)
+			break;
 		last_idx--;
 	}
 }

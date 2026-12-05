@@ -52,7 +52,7 @@ bool stream_cat(stream_out_t *stream, char *str)
 		if ( !stream_flush(stream) )
 			return false;
 
-		if ( write(stream->fd, stream->buffer, len) == -1 )
+		if ( write(stream->fd, str, len) == -1 )
 			return false;
 		
 		return true;

@@ -93,7 +93,8 @@ bool entry_list_push_from_allocated_path(entry_list_t *list, char *path)
 		free(new_entry);
 		return false;
 	}
-	new_entry->printable_filename = dump_escaped_filename(new_entry->filename);
+	new_entry->printable_filename = dump_escaped_filename(
+		list->full_path_option ? new_entry->full_path : new_entry->filename);
 	if ( new_entry->printable_filename == NULL )
 	{
 		free(new_entry->full_path);

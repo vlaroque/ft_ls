@@ -66,22 +66,9 @@ int main(int ac, char **av)
 					   g_env.root_entries_list.last,
 					   g_env.comparison_function);
 
+	print_root_files(&g_env.root_entries_list, &g_env);
+
 	entry_t *entry = g_env.root_entries_list.first;
-
-	while (entry != NULL)
-	{
-		if (!S_ISDIR(entry->stats.st_mode))
-		{
-			g_env.first_line = false;
-			if (IS_FLAG_SET(g_env.flags, L_LLO))
-				print_long_format_line(entry, &g_env);
-			else
-				print_normal_format_line(entry, &g_env);
-		}
-		entry = entry->next;
-	}
-
-	entry = g_env.root_entries_list.first;
 
 	while (entry != NULL)
 	{
