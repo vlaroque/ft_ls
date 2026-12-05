@@ -70,7 +70,8 @@ entry_t *entries_partition(entry_t *low, entry_t *high, cmp_func_t cmp)
 
 bool entries_list_qsort(entry_t *low, entry_t *high, cmp_func_t cmp)
 {
-	assert(cmp != NULL);
+	if (cmp == NULL)
+		return true;
 
 	if (low && high && low != high && low != high->next)
 	{
@@ -135,4 +136,36 @@ int compare_by_time_more_precise(entry_t *entry_a, entry_t *entry_b)
 int compare_by_time_reverse(entry_t *entry_a, entry_t *entry_b)
 {
 	return (-compare_by_time_more_precise(entry_a, entry_b));
+}
+
+int compare_by_size(entry_t *entry_a, entry_t *entry_b)
+{
+	if (entry_a->stats.st_size < entry_b->stats.st_size)
+		return 1;
+	else if (entry_a->stats.st_size > entry_b->stats.st_size)
+		return -1;
+	return compare_by_name(entry_a, entry_b);
+}
+
+int compare_by_size_reverse(entry_t *entry_a, entry_t *entry_b)
+{
+	return (-compare_by_size(entry_a, entry_b));
+}
+
+int compare_by_atime(entry_t *entry_a, entry_t *entry_b)
+{
+	if (entry_a->stats.st_atim.tv_sec < entry_b->stats.st_atim.tv_sec)
+		return 1;
+	else if (entry_a->stats.st_atim.tv_sec > entry_b->stats.st_atim.tv_sec)
+		return -1;
+	if (entry_a->stats.st_atim.tv_nsec < entry_b->stats.st_atim.tv_nsec)
+		return 1;
+	else if (entry_a->stats.st_atim.tv_nsec > entry_b->stats.st_atim.tv_nsec)
+		return -1;
+	return compare_by_name(entry_a, entry_b);
+}
+
+int compare_by_atime_reverse(entry_t *entry_a, entry_t *entry_b)
+{
+	return (-compare_by_atime(entry_a, entry_b));
 }

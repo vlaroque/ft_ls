@@ -25,6 +25,13 @@ extern const flags L_REC;
 extern const flags L_ALL;
 extern const flags L_REV;
 extern const flags L_TMS;
+extern const flags L_ALMOST;
+extern const flags L_DIR;
+extern const flags L_NOUSER;
+extern const flags L_NOGROUP;
+extern const flags L_SIZE;
+extern const flags L_ATIME;
+extern const flags L_NOSORT;
 
 
 

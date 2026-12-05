@@ -35,7 +35,7 @@ static void resolve_root_symlinks(environment_t *env)
 	entry_t		*entry;
 	struct stat	target_stats;
 
-	if (IS_FLAG_SET(env->flags, L_LLO))
+	if (IS_FLAG_SET(env->flags, L_LLO) || IS_FLAG_SET(env->flags, L_DIR))
 		return ;
 	entry = env->root_entries_list.first;
 	while (entry != NULL)
@@ -70,7 +70,7 @@ int main(int ac, char **av)
 
 	entry_t *entry = g_env.root_entries_list.first;
 
-	while (entry != NULL)
+	while (entry != NULL && !IS_FLAG_SET(g_env.flags, L_DIR))
 	{
 		if (S_ISDIR(entry->stats.st_mode))
 		{

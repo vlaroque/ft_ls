@@ -199,7 +199,9 @@ static void print_size(entry_t *entry, environment_t *env, t_long_widths *w)
 static void print_time(entry_t *entry, environment_t *env)
 {
 	time_t now = time(NULL);
-	char *time_str = ctime(&entry->stats.st_mtime);
+	time_t file_time = IS_FLAG_SET(env->flags, L_ATIME)
+		? entry->stats.st_atime : entry->stats.st_mtime;
+	char *time_str = ctime(&file_time);
 
 	stream_add_char(env->stream, time_str[4]);
 	stream_add_char(env->stream, time_str[5]);
@@ -209,7 +211,7 @@ static void print_time(entry_t *entry, environment_t *env)
 	stream_add_char(env->stream, time_str[9]);
 	stream_add_char(env->stream, ' ');
 
-	if (entry->stats.st_mtime > (now - SIX_MOUNTH_IN_SECONDS) && entry->stats.st_mtime < (now + SIX_MOUNTH_IN_SECONDS))
+	if (file_time > (now - SIX_MOUNTH_IN_SECONDS) && file_time < (now + SIX_MOUNTH_IN_SECONDS))
 	{
 		///printf("%s, print hour now %ld file: %ld\n", entry->filename, now, entry->stats.st_mtime);
 		stream_add_char(env->stream, time_str[11]);
@@ -262,8 +264,10 @@ static void print_long_format_line_padded(entry_t *entry, environment_t *env, t_
 
 	print_nlinks(entry, env, w->nlink);
 
-	stream_cat_padded_left(env->stream, passwd ? passwd->pw_name : "?", w->user);
-	stream_cat_padded_left(env->stream, group ? group->gr_name : "?", w->group);
+	if (!IS_FLAG_SET(env->flags, L_NOUSER))
+		stream_cat_padded_left(env->stream, passwd ? passwd->pw_name : "?", w->user);
+	if (!IS_FLAG_SET(env->flags, L_NOGROUP))
+		stream_cat_padded_left(env->stream, group ? group->gr_name : "?", w->group);
 
 	print_size(entry, env, w);
 
@@ -336,13 +340,14 @@ void print_root_files(entry_list_t *entries, environment_t *env)
 {
 	entry_t			*entry = entries->first;
 	t_long_widths	w = {0};
+	bool			show_dirs = IS_FLAG_SET(env->flags, L_DIR);
 
 	if (IS_FLAG_SET(env->flags, L_LLO))
-		w = compute_long_widths(entries, true);
+		w = compute_long_widths(entries, !show_dirs);
 
 	while (entry != NULL)
 	{
-		if (!S_ISDIR(entry->stats.st_mode))
+		if (show_dirs || !S_ISDIR(entry->stats.st_mode))
 		{
 			env->first_line = false;
 			if (IS_FLAG_SET(env->flags, L_LLO))

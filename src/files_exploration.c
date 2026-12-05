@@ -32,8 +32,15 @@ static bool explore_directory(char *path, entry_list_t *out_entry_list, environm
 		if (dirent_ptr == NULL)
 			break;
 
-		if ( !IS_FLAG_SET(env->flags, L_ALL) && is_hidden_file(dirent_ptr->d_name) )
-			continue;
+		if (is_hidden_file(dirent_ptr->d_name))
+		{
+			if (!IS_FLAG_SET(env->flags, L_ALL) && !IS_FLAG_SET(env->flags, L_ALMOST))
+				continue;
+			if (!IS_FLAG_SET(env->flags, L_ALL)
+				&& (ft_strcmp(".", dirent_ptr->d_name) == 0
+					|| ft_strcmp("..", dirent_ptr->d_name) == 0))
+				continue;
+		}
 
 		char *entry_path = file_path_cat(path, dirent_ptr->d_name);
 		if (entry_path == NULL)
